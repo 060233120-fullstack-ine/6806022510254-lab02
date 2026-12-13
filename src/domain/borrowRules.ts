@@ -21,7 +21,9 @@ function countHeld(items: readonly Equipment[], userId: string): number {
 
 /** คืนเฉพาะอุปกรณ์ที่ status เป็น "available" */
 export function listAvailable(items: readonly Equipment[]): Equipment[] {
-  return todo("CP2 listAvailable", items);
+  return items.filter((item) => {
+    return item.status == "available"
+  })
 }
 
 /**
@@ -31,8 +33,22 @@ export function listAvailable(items: readonly Equipment[]): Equipment[] {
  * 3. userId ถือไว้ไม่ถึง MAX_BORROW ชิ้น (ใช้ countHeld)
  * ไม่ผ่านข้อไหนให้ return false (ไม่ต้อง throw)
  */
-export function canBorrow(items: readonly Equipment[], id: number, userId: string): boolean {
-  return todo("CP2 canBorrow", items, id, userId, countHeld);
+export function canBorrow(
+  items: readonly Equipment[], 
+  id: number, 
+  userId: string): boolean {
+    const item = items.find ((item) => item.id === id);
+    if(!item){
+      return false
+    }
+    if(item.status !== "available"){
+      return false
+    }
+    const hold = countHeld(items,userId);
+    if(hold >= MAX_BORROW){
+      return false
+    }
+    return true   
 }
 
 // ---------- CP3 ----------
@@ -42,7 +58,18 @@ export function canBorrow(items: readonly Equipment[], id: number, userId: strin
  * ถ้า canBorrow เป็น false ให้ throw
  */
 export function borrowItem(items: readonly Equipment[], id: number, userId: string): Equipment[] {
-  return todo("CP3 borrowItem", items, id, userId);
+  if(!canBorrow(items,id,userId)) {
+    throw new Error("ไม่เป็นไปตามเงื่อนไขในการยืม")
+  }
+  
+
+  return items.map((item) => 
+    item.id === id
+    ? {...item,
+      status: "borrowed",
+      borrowedBy: userId}
+  : item)
+  
 }
 
 /**
@@ -50,7 +77,20 @@ export function borrowItem(items: readonly Equipment[], id: number, userId: stri
  * ถ้าไม่มี id นี้ หรือชิ้นนั้นไม่ได้ถูกยืมอยู่ ให้ throw
  */
 export function returnItem(items: readonly Equipment[], id: number): Equipment[] {
-  return todo("CP3 returnItem", items, id);
+
+  const item = items.find ((item) => item.id === id);
+  if (!item) {
+    throw new Error("ไม่พบไอดี")
+  }
+  if(item.status !== "borrowed") {
+    throw new Error("อุปกรณ์ยังไม่ได้ถูกยืมยัน")
+  }
+  return items.map((item) => {
+    if (item.id !== id) return item;
+    const { borrowedBy, ...rest } = item;
+    return { ...rest, status: "available" };
+  });
+   
 }
 
 // ---------- CP4 ----------
