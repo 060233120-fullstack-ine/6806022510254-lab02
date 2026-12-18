@@ -102,16 +102,28 @@ export function returnItem(items: readonly Equipment[], id: number): Equipment[]
  *   ระวัง: items.length + 1 ได้ id ซ้ำ หลังลบรายการกลางออก
  */
 export function addItem(items: readonly Equipment[], name: string): Equipment[] {
-  return todo("CP4 addItem", items, name);
+  const trimmedName = name.trim();
+  if (!trimmedName) {
+    throw new Error("Name cannot be empty");
+  }
+
+  const maxId = items.reduce((max, item) => (item.id > max ? item.id : max), 0);
+  const newItem: Equipment = {
+    id: maxId + 1,
+    name: trimmedName,
+    status: "available",
+  };
+
+  return [...items, newItem];
 }
 
 /** คืน array ใหม่ที่ไม่มีอุปกรณ์ id นี้ */
 export function removeItem(items: readonly Equipment[], id: number): Equipment[] {
-  return todo("CP4 removeItem", items, id);
+  return items.filter((item) => item.id !== id);
 }
 
 // ตัวช่วยของ Starter Kit: ฟังก์ชันที่ยังไม่ได้เขียนจะ throw ข้อความนี้ให้เห็นในผลเทส
 // เขียนครบทุกฟังก์ชันแล้ว typecheck จะเตือนว่า 'todo' ไม่ได้ใช้ ให้ลบฟังก์ชันนี้ทิ้ง
-function todo(task: string, ..._unused: unknown[]): never {
-  throw new Error(`ยังไม่ได้เขียน ${task}`);
-}
+// function todo(task: string, ..._unused: unknown[]): never {
+//   throw new Error(`ยังไม่ได้เขียน ${task}`);
+// }
